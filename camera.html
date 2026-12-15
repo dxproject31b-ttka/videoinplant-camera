@@ -3,51 +3,573 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Secure Camera Portal</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>VDO CAMERA STUDIO - DRIVER IN PLANT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- ซ่อมแซม Duration ของไฟล์ WebM ให้เลื่อนเวลาเล่นได้ทุกโปรแกรม -->
     <script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.js"></script>
+
     <style>
-        :root { --app-height: 100vh; }
+        :root {
+            --bg-deep: #060913;
+            --bg-card: #0b1221;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-cyan: #00f2fe;
+            --accent-blue: #3b82f6;
+            --accent-indigo: #6366f1;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #060814;
-            color: #f8fafc;
-            height: var(--app-height);
+            font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.2) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.16) 0%, transparent 45%);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 12px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .studio-shell {
+            width: 100%;
+            max-width: 720px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+        }
+
+        /* ส่วนหัวแสดงข้อมูลพนักงานและการเชื่อมต่อกับ GAS */
+        .studio-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .studio-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ffffff, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .file-meta-tag {
+            font-family: 'JetBrains Mono', 'Prompt', monospace;
+            font-size: 11px;
+            color: #94a3b8;
+            word-break: break-all;
+            margin-top: 2px;
+        }
+
+        .conn-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 500;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #a7f3d0;
+        }
+
+        .conn-badge.standalone {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fde68a;
+        }
+
+        /* แจ้งเตือน In-App Browser (เช่น LINE) */
+        .alert-banner {
+            display: none;
+            background: #1c1917;
+            border: 1px solid rgba(244, 63, 94, 0.5);
+            border-left: 5px solid var(--accent-rose);
+            color: #fecdd3;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        .alert-banner.info-amber {
+            border-color: rgba(245, 158, 11, 0.5);
+            border-left-color: var(--accent-amber);
+            color: #fef3c7;
+        }
+
+        .alert-banner strong {
+            display: block;
+            font-size: 13.5px;
+            margin-bottom: 3px;
+            color: #fff;
+        }
+
+        /* แถบเครื่องมือปรับมุมกล้อง แนวนอน/แนวตั้ง */
+        .cam-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            justify-content: space-between;
+            background: #111a2e;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+        }
+
+        .cam-mode-group {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .cam-chip-btn {
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #cbd5e1;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: 'Prompt', sans-serif;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .cam-chip-btn:hover:not(:disabled) {
+            border-color: var(--accent-cyan);
+            color: #fff;
+        }
+
+        .cam-chip-btn.active {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.22), rgba(59, 130, 246, 0.32));
+            border-color: var(--accent-cyan);
+            color: #67e8f9;
+        }
+
+        .cam-chip-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* กรอบแสดงภาพกล้อง */
+        .video-frame-glow {
+            position: relative;
+            padding: 2.5px;
+            border-radius: calc(var(--radius-lg) + 2.5px);
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.5), rgba(99, 102, 241, 0.5));
+            margin: 0 auto;
+            width: 100%;
+            max-width: 680px;
+            transition: max-width 0.3s ease, background 0.3s ease;
+        }
+
+        .video-frame-glow.portrait-mode {
+            max-width: 340px;
+        }
+
+        .video-frame-glow.is-recording {
+            background: linear-gradient(135deg, #f43f5e, #fb923c);
+            box-shadow: 0 0 28px rgba(244, 63, 94, 0.35);
+        }
+
+        .video-frame-glow.is-paused {
+            background: linear-gradient(135deg, #f59e0b, #fde68a);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #030712;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            touch-action: none;
+        }
+
+        .video-container.ratio-9-16 {
+            aspect-ratio: 9 / 16;
+        }
+
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform-origin: center center;
+            transition: transform 0.1s ease-out;
+        }
+
+        .video-container video.fit-contain {
+            object-fit: contain !important;
+        }
+
+        .hud-corner {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: rgba(0, 242, 254, 0.6);
+            border-style: solid;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .hud-tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+        .hud-tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+        .hud-bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+        .hud-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+        .rec-status-overlay {
+            display: none;
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .rec-badge {
+            background: rgba(9, 13, 26, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', 'Prompt', monospace;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .rec-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--accent-rose);
+            box-shadow: 0 0 10px var(--accent-rose);
+            animation: blink 1s infinite;
+        }
+
+        .rec-dot.paused {
+            background-color: var(--accent-amber);
+            box-shadow: 0 0 10px var(--accent-amber);
+            animation: none;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        /* กล่องแสดง Error กล้องพร้อมปุ่มแก้ไข */
+        .camera-error-box {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(6, 9, 19, 0.94);
+            z-index: 10;
+            padding: 18px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .camera-error-box h4 {
+            margin: 0 0 6px 0;
+            color: #fda4af;
+            font-size: 1rem;
+        }
+
+        .camera-error-box p {
+            margin: 0 0 14px 0;
+            color: #cbd5e1;
+            font-size: 12.5px;
+            line-height: 1.5;
+            max-width: 400px;
+        }
+
+        /* แถบควบคุมการซูม */
+        .zoom-control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+            background: #111a2e;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            margin-top: 8px;
+        }
+
+        .zoom-main-track {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1 1 170px;
+            min-width: 0;
+        }
+
+        .zoom-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            min-width: 42px;
+            text-align: center;
+            background: rgba(0, 242, 254, 0.12);
+            border: 1px solid rgba(0, 242, 254, 0.28);
+            padding: 3px 5px;
+            border-radius: 6px;
+        }
+
+        .zoom-slider {
+            flex: 1 1 60px;
+            min-width: 0;
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.28);
+            outline: none;
+        }
+
+        .zoom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        .zoom-step-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #1e293b;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .zoom-presets {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .zoom-preset-btn {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #cbd5e1;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .zoom-preset-btn.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-cyan);
+            color: #fff;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--radius-md);
+            font-size: 14.5px;
+            font-weight: 600;
+            font-family: 'Prompt', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            flex: 1 1 140px;
+        }
+
+        .btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .btn-start { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-pause { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; }
+        .btn-stop { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #4f46e5); }
+        .btn-secondary { background: #334155; color: #e2e8f0; }
+
+        @media (max-width: 640px) {
+            body { padding: 8px; }
+            .studio-shell { padding: 12px; }
+            .btn { flex: 1 1 100%; width: 100%; }
+            .zoom-main-track { flex: 1 1 100%; }
+            .zoom-presets { flex: 1 1 100%; justify-content: center; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08); }
+            .zoom-preset-btn { flex: 1; text-align: center; }
         }
     </style>
 </head>
-<body class="overflow-hidden flex flex-col justify-between p-4">
+<body>
 
-    <!-- Landscape Guidance HUD -->
-    <div id="landscapeHUD" class="hidden bg-orange-950/90 text-orange-200 border border-orange-600 p-2 text-center text-[10px] rounded-lg absolute top-4 left-4 right-4 z-50 animate-pulse">
-        📐 กรุณาหมุนโทรศัพท์แนวนอนเพื่อขยายขอบเขตทัศนวิสัยกล้องสูงสุด
-    </div>
-
-    <!-- Screen Preview -->
-    <div class="flex-grow w-full rounded-2xl bg-black overflow-hidden relative border border-slate-800 shadow-2xl">
-        <video id="viewfinder" autoplay muted playsinline class="w-full h-full object-cover"></video>
-        <video id="playback" controls playsinline class="hidden w-full h-full object-contain"></video>
-        <div id="counter" class="hidden absolute top-4 right-4 px-3 py-1 bg-red-600 text-white font-mono text-xs font-bold rounded-lg tracking-widest">00:00</div>
-    </div>
-
-    <!-- Bottom Controls -->
-    <div class="w-full mt-4 flex items-center justify-around">
-        <div class="flex gap-4 w-full justify-center" id="panel-record">
-            <button id="btnStart" onclick="executeRecording()" class="px-6 py-4 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition-all">
-                ⏺️ เริ่มบันทึก (Start)
-            </button>
-            <button id="btnStop" disabled onclick="ceaseRecording()" class="px-6 py-4 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition-all">
-                🛑 จบงานบันทึก (Stop)
-            </button>
+    <div class="studio-shell">
+        <div class="studio-header">
+            <div>
+                <h1 class="studio-title">🎥 VDO CAMERA STUDIO</h1>
+                <div class="file-meta-tag" id="targetFileLabel">กำลังเตรียมข้อมูลไฟล์...</div>
+            </div>
+            <div id="hostConnBadge" class="conn-badge standalone">
+                <span>🔄 กำลังตรวจสอบการเชื่อมต่อหน้าหลัก...</span>
+            </div>
         </div>
 
-        <div class="flex gap-4 w-full justify-center hidden" id="panel-review">
-            <button onclick="retakeMedia()" class="px-6 py-4 bg-slate-700 hover:bg-slate-600 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition-all">
-                🔄 อัดวิดีโอใหม่
-            </button>
-            <button id="btnConfirm" onclick="dispatchTelemetry()" class="px-6 py-4 bg-orange-600 hover:bg-orange-500 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition-all">
-                🚀 ส่งวิดีโอบันทึกเข้าระบบ (Save)
-            </button>
+        <!-- แจ้งเตือนหากเปิดผ่าน LINE / Facebook In-App Browser -->
+        <div id="inAppBrowserBanner" class="alert-banner">
+            <strong>⚠️ ตรวจพบการเปิดผ่านแอปแชต (เช่น LINE / Facebook)</strong>
+            เบราว์เซอร์ภายในแอปแชตมักบล็อกสิทธิ์กล้องและไมโครโฟน กรุณากดปุ่มเมนู (⋮ หรือ แชร์) แล้วเลือก <strong>"เปิดในเบราว์เซอร์เริ่มต้น (Chrome / Safari)"</strong>
+        </div>
+
+        <!-- แจ้งเตือนหากไมโครโฟนถูกใช้งานอยู่ (บันทึกเฉพาะภาพได้ต่อ) -->
+        <div id="micMutedBanner" class="alert-banner info-amber">
+            <strong>🔇 บันทึกเฉพาะภาพวิดีโอ (ไม่มีเสียง)</strong>
+            ไมโครโฟนถูกใช้งานโดยแอปอื่นหรือไม่ได้รับอนุญาต ระบบจึงเปิดเฉพาะกล้องให้คุณบันทึกงานต่อได้ทันที
+        </div>
+
+        <!-- แถบเครื่องมือปรับมุมกล้อง -->
+        <div class="cam-toolbar" id="camToolbar">
+            <div class="cam-mode-group">
+                <button type="button" id="btnRatioLandscape" class="cam-chip-btn active" onclick="setCameraAspectMode('landscape')">🖥️ แนวนอน 16:9</button>
+                <button type="button" id="btnRatioPortrait" class="cam-chip-btn" onclick="setCameraAspectMode('portrait')">📱 แนวตั้ง 9:16</button>
+            </div>
+            <div class="cam-mode-group">
+                <button type="button" id="btnToggleFit" class="cam-chip-btn" onclick="toggleVideoFitMode()">🔲 เต็มกรอบ</button>
+                <button type="button" id="btnSwitchCam" class="cam-chip-btn" onclick="switchCameraFacing()">🔄 สลับกล้อง</button>
+            </div>
+        </div>
+
+        <!-- กรอบจอกล้อง -->
+        <div id="videoContainerFrame" class="video-frame-glow">
+            <div id="videoInnerContainer" class="video-container">
+                <div class="hud-corner hud-tl"></div>
+                <div class="hud-corner hud-tr"></div>
+                <div class="hud-corner hud-bl"></div>
+                <div class="hud-corner hud-br"></div>
+
+                <div id="recStatusOverlay" class="rec-status-overlay">
+                    <div class="rec-badge">
+                        <span id="recDot" class="rec-dot"></span>
+                        <span id="recStatusText">กำลังบันทึก 00:00</span>
+                    </div>
+                </div>
+
+                <!-- กล่องแสดงสาเหตุ Error จริงของกล้อง + ปุ่มถ่ายผ่าน Native Camera -->
+                <div id="cameraErrorBox" class="camera-error-box">
+                    <h4 id="cameraErrorTitle">❌ ไม่สามารถเปิดกล้องได้</h4>
+                    <p id="cameraErrorDetail">กรุณาอนุญาตสิทธิ์การใช้กล้องในเบราว์เซอร์</p>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 340px;">
+                        <button type="button" class="btn btn-primary" style="padding: 9px 14px; font-size: 13px;" onclick="setupCamera()">🔄 ลองเปิดกล้องอีกครั้ง</button>
+                        <button type="button" class="btn btn-start" style="padding: 9px 14px; font-size: 13px;" onclick="triggerNativeOSCamera()">📱 ใช้แอปกล้องมือถือถ่ายแทน</button>
+                    </div>
+                </div>
+
+                <video id="viewfinder" autoplay muted playsinline></video>
+                <video id="playback" controls playsinline style="display:none;" class="fit-contain"></video>
+            </div>
+        </div>
+
+        <input type="file" id="nativeCameraInput" accept="video/*" capture="environment" style="display:none;" onchange="handleNativeCameraFile(this)">
+
+        <!-- แถบปรับขยายซูมกล้อง -->
+        <div class="zoom-control-bar" id="zoomControlBar">
+            <div class="zoom-main-track">
+                <button type="button" class="zoom-step-btn" onclick="stepCameraZoom(-0.25)">−</button>
+                <input type="range" id="zoomSlider" class="zoom-slider" min="1" max="4" step="0.05" value="1" oninput="applyCameraZoom(this.value)">
+                <button type="button" class="zoom-step-btn" onclick="stepCameraZoom(0.25)">+</button>
+                <span id="zoomValueLabel" class="zoom-label">1.0x</span>
+            </div>
+            <div class="zoom-presets">
+                <button type="button" class="zoom-preset-btn active" onclick="applyCameraZoom(1)">1x</button>
+                <button type="button" class="zoom-preset-btn" onclick="applyCameraZoom(2)">2x</button>
+                <button type="button" class="zoom-preset-btn" onclick="applyCameraZoom(3)">3x</button>
+            </div>
+        </div>
+
+        <!-- ปุ่มบันทึกวิดีโอ -->
+        <div class="controls" id="panel-record">
+            <button type="button" id="btnStart" class="btn btn-start" disabled onclick="executeRecording()">⏺️ เริ่มบันทึก</button>
+            <button type="button" id="btnPause" class="btn btn-pause" disabled onclick="togglePauseResume()">⏸️ หยุดชั่วคราว</button>
+            <button type="button" id="btnStop" class="btn btn-stop" disabled onclick="ceaseRecording()">⏹️ จบการทำงาน</button>
+        </div>
+
+        <!-- ปุ่มตรวจสอบและส่งวิดีโอกลับไปยังหน้าหลัก -->
+        <div class="controls" id="panel-review" style="display:none;">
+            <button type="button" class="btn btn-primary" onclick="playReviewVideo()">▶️ เล่นตรวจสอบ VDO</button>
+            <button type="button" class="btn btn-secondary" onclick="retakeMedia()">🔄 ถ่ายใหม่</button>
+            <button type="button" id="btnSendToHost" class="btn btn-start" onclick="sendVideoToHost()">🚀 ส่งวิดีโอกลับไปอัปโหลด</button>
+            <a id="btnBackupDownload" href="#" download class="btn btn-secondary" style="display:none;">⬇ บันทึกลงเครื่อง (สำรอง)</a>
         </div>
     </div>
 
@@ -56,270 +578,581 @@
         let mediaRecorder = null;
         let chunks = [];
         let recordedBlob = null;
-        let countdownTimer = null;
+        let selectedMimeType = 'video/webm';
         let activeCoords = null;
 
-        // ตัวแปรสำหรับคำนวณเวลาการบันทึก (รองรับการกด Pause)
+        let cameraAspectMode = 'landscape';
+        let currentFacingMode = 'environment';
+        let isVideoCoverMode = true;
+        let currentZoomLevel = 1.0;
+        let hardwareZoomSupported = false;
+
+        let isRecording = false;
         let isPaused = false;
-        let accumulatedTime = 0; // เวลาที่บันทึกไปแล้วรวมทุกช่วง (มิลลิวินาที)
-        let segmentStartTime = 0; // เวลาเริ่มต้นบันทึกของเซกเมนต์ปัจจุบัน
+        let accumulatedTime = 0;
+        let segmentStartTime = 0;
+        let timerInterval = null;
+        let wakeLock = null;
+        let isHostAcknowledged = false;
 
         const params = new URLSearchParams(window.location.search);
-        const filename = params.get('filename') || `driver_plant_${Date.now()}.webm`;
+        const baseFilename = params.get('filename') || `DRIVER_PLANT_${Date.now()}.webm`;
+        const hostOriginParam = params.get('origin') || '*';
 
-        // 1. Dynamic Viewport & Mathematical Landscape Calculations
-        function calculateScreenDimen() {
-            document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`);
-            const hud = document.getElementById("landscapeHUD");
-            if (window.innerWidth > window.innerHeight) {
-                document.body.classList.add("is-landscape");
-                hud.classList.add("hidden");
-            } else {
-                document.body.classList.remove("is-landscape");
-                hud.classList.remove("hidden");
+        // =========================================================================
+        // 1. ตรวจสอบสภาพแวดล้อมเบราว์เซอร์และเชื่อมต่อกับหน้าหลัก GAS
+        // =========================================================================
+        function detectInAppBrowser() {
+            const ua = navigator.userAgent || '';
+            if (/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua)) {
+                document.getElementById('inAppBrowserBanner').style.display = 'block';
             }
         }
-        window.addEventListener("resize", () => setTimeout(calculateScreenDimen, 150));
-        window.addEventListener("orientationchange", () => setTimeout(calculateScreenDimen, 150));
-        calculateScreenDimen();
 
-        // 2. High-Accuracy Geolocation Retrieval
+        function initHostHandshake() {
+            const badge = document.getElementById('hostConnBadge');
+            document.getElementById('targetFileLabel').textContent = `ไฟล์เป้าหมาย: ${baseFilename}`;
+
+            window.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'GAS_HOST_ACK') {
+                    isHostAcknowledged = true;
+                    badge.className = 'conn-badge';
+                    badge.innerHTML = '<span>🟢 เชื่อมต่อหน้าหลักสำเร็จ (พร้อมส่งวิดีโอกลับอัตโนมัติ)</span>';
+                }
+            });
+
+            if (window.opener && !window.opener.closed) {
+                badge.className = 'conn-badge';
+                badge.innerHTML = '<span>🟢 เชื่อมต่อหน้าหลักสำเร็จ (พร้อมส่งวิดีโอกลับอัตโนมัติ)</span>';
+                try {
+                    window.opener.postMessage({ type: 'CAMERA_STUDIO_READY' }, hostOriginParam);
+                } catch (e) {}
+            } else {
+                badge.className = 'conn-badge standalone';
+                badge.innerHTML = '<span>⚠️ เปิดหน้ากล้องโดยตรง (ถ่ายเสร็จดาวน์โหลดลงเครื่องได้)</span>';
+            }
+        }
+
         function fetchGeolocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        activeCoords = {
-                            lat: pos.coords.latitude,
-                            lng: pos.coords.longitude
-                        };
-                        console.log("GPS Coordinates Bound: ", activeCoords);
-                    },
-                    (err) => console.log("GPS Denied: ", err.message),
-                    { enableHighAccuracy: true, timeout: 10000 }
+                    (pos) => { activeCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; },
+                    () => {},
+                    { enableHighAccuracy: true, timeout: 8000 }
                 );
             }
         }
 
-        // 3. Setup Hardware Camera Access
-        async function setupCamera() {
+        async function requestWakeLock() {
             try {
-                fetchGeolocation();
-                
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (e) {}
+        }
+
+        function releaseWakeLock() {
+            try {
+                if (wakeLock) { wakeLock.release(); wakeLock = null; }
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 2. การเปิดกล้องอัจฉริยะ (แยกสิทธิ์เสียง/ภาพ + แสดง Error จริง)
+        // =========================================================================
+        async function setupCamera() {
+            const errBox = document.getElementById('cameraErrorBox');
+            const micBanner = document.getElementById('micMutedBanner');
+            errBox.style.display = 'none';
+            micBanner.style.display = 'none';
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showCameraErrorUI(
+                    'เบราว์เซอร์ไม่รองรับการเปิดกล้องโดยตรง',
+                    'กรุณาเปิดลิงก์นี้ผ่าน Google Chrome หรือ Safari เวอร์ชันล่าสุด หรือกดใช้แอปกล้องมือถือถ่ายแทน'
+                );
+                return false;
+            }
+
+            const isPortrait = (cameraAspectMode === 'portrait');
+            const targetWidth = isPortrait ? 480 : 854;
+            const targetHeight = isPortrait ? 854 : 480;
+            const targetAspect = isPortrait ? (9 / 16) : (16 / 9);
+
+            if (stream) {
+                stream.getTracks().forEach(t => t.stop());
+                stream = null;
+            }
+
+            // ขั้นที่ 1: ขอทั้งภาพและเสียงตามมาตรฐาน
+            try {
                 stream = await navigator.mediaDevices.getUserMedia({
                     audio: true,
                     video: {
-                        facingMode: "environment",
-                        width: { ideal: 640 },
-                        height: { ideal: 360 },
-                        frameRate: { ideal: 24 }
+                        width: { ideal: targetWidth },
+                        height: { ideal: targetHeight },
+                        aspectRatio: { ideal: targetAspect },
+                        frameRate: { ideal: 30 },
+                        facingMode: { ideal: currentFacingMode }
                     }
                 });
-                document.getElementById("viewfinder").srcObject = stream;
-            } catch (e) {
-                alert("สิทธิ์กล้องถูกระงับ: บังคับย้ายไปใช้งาน Native OS UI Capture");
-                nativeOSCaptureFallback();
-            }
-        }
+            } catch (firstErr) {
+                console.warn('Audio+Video camera request failed, retrying video-only:', firstErr);
 
-        // 4. Native OS Web-API Video Capture Fallback
-        function nativeOSCaptureFallback() {
-            const fallbackInput = document.createElement("input");
-            fallbackInput.type = "file";
-            fallbackInput.accept = "video/*";
-            fallbackInput.capture = "environment";
-            fallbackInput.className = "hidden";
-            fallbackInput.onchange = (e) => {
-                const file = e.target.files[0];
-                if (file) {
-                    recordedBlob = file;
-                    renderPlaybackUI(true);
+                // ขั้นที่ 2: หากไมโครโฟนมีปัญหาหรือถูกบล็อก ให้ลองเปิดเฉพาะภาพวิดีโอ
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: {
+                            facingMode: { ideal: currentFacingMode }
+                        }
+                    });
+                    micBanner.style.display = 'block';
+                } catch (secondErr) {
+                    handleCameraFatalError(secondErr);
+                    return false;
                 }
-            };
-            document.body.appendChild(fallbackInput);
-            fallbackInput.click();
-        }
-
-        // ฟังก์ชันปรับปรุงสถานะและสไตล์ปุ่ม Start/Pause/Resume
-        function updateStartButtonState(state) {
-            const btn = document.getElementById("btnStart");
-            if (state === "start") {
-                btn.textContent = "⏺️ เริ่มบันทึก (Start)";
-                btn.classList.remove("bg-amber-600", "hover:bg-amber-500");
-                btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
-                btn.onclick = executeRecording;
-                btn.disabled = false;
-            } else if (state === "pause") {
-                btn.textContent = "⏸️ พักชั่วคราว (Pause)";
-                btn.classList.remove("bg-emerald-600", "hover:bg-emerald-500");
-                btn.classList.add("bg-amber-600", "hover:bg-amber-500");
-                btn.onclick = togglePauseResume;
-                btn.disabled = false;
-            } else if (state === "resume") {
-                btn.textContent = "▶️ บันทึกต่อ (Resume)";
-                btn.classList.remove("bg-amber-600", "hover:bg-amber-500");
-                btn.classList.add("bg-emerald-600", "hover:bg-emerald-500");
-                btn.onclick = togglePauseResume;
-                btn.disabled = false;
             }
+
+            const viewfinder = document.getElementById('viewfinder');
+            const playback = document.getElementById('playback');
+            viewfinder.srcObject = stream;
+            viewfinder.style.display = 'block';
+            playback.style.display = 'none';
+
+            detectZoomCapabilities();
+            await applyCameraZoom(currentZoomLevel);
+
+            document.getElementById('btnStart').disabled = false;
+            return true;
         }
 
-        // ฟังก์ชันพักการบันทึกชั่วคราวและกลับมาบันทึกต่อ
-        function togglePauseResume() {
-            const counterEl = document.getElementById("counter");
-            if (!mediaRecorder) return;
+        function handleCameraFatalError(err) {
+            const name = err && err.name ? err.name : 'UnknownError';
+            let title = '❌ ไม่สามารถเข้าถึงกล้องได้';
+            let detail = `สาเหตุ: ${name} (${err.message || ''})`;
 
-            if (!isPaused) {
-                // หยุดชั่วคราว (Pause)
-                mediaRecorder.pause();
-                isPaused = true;
-                accumulatedTime += Date.now() - segmentStartTime; // บันทึกเวลาที่ได้ทำไปแล้วของรอบนี้
-                updateStartButtonState("resume");
-                counterEl.classList.add("animate-pulse"); // แจ้งเตือนสถานะหยุดชั่วคราวด้วยการกะพริบ
+            if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+                title = '🚫 สิทธิ์การใช้กล้องถูกปฏิเสธ';
+                detail = 'กรุณากดรูปแม่กุญแจ (หรือไอคอนตั้งค่า) ที่แถบที่อยู่ด้านบนของเบราว์เซอร์ แล้วเลือก "อนุญาต (Allow)" สำหรับกล้อง จากนั้นกดปุ่มลองอีกครั้ง';
+            } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+                title = '📷 ไม่พบอุปกรณ์กล้องในเครื่อง';
+                detail = 'ระบบตรวจไม่พบกล้องหน้าหรือกล้องหลัง กรุณาตรวจสอบการเชื่อมต่อกล้องของอุปกรณ์';
+            } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+                title = '⚠️ กล้องกำลังถูกใช้งานโดยแอปอื่น';
+                detail = 'กรุณาปิดแอปอื่นที่เปิดกล้องค้างไว้ (เช่น LINE Video Call หรือแอปกล้อง) แล้วกดลองเปิดกล้องอีกครั้ง';
+            }
+
+            showCameraErrorUI(title, detail);
+        }
+
+        function showCameraErrorUI(title, detail) {
+            const errBox = document.getElementById('cameraErrorBox');
+            document.getElementById('cameraErrorTitle').textContent = title;
+            document.getElementById('cameraErrorDetail').textContent = detail;
+            errBox.style.display = 'flex';
+            document.getElementById('btnStart').disabled = true;
+        }
+
+        function triggerNativeOSCamera() {
+            document.getElementById('nativeCameraInput').click();
+        }
+
+        function handleNativeCameraFile(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+
+            selectedMimeType = file.type && file.type.includes('mp4') ? 'video/mp4' : 'video/webm';
+            recordedBlob = file;
+            renderPlaybackUI(true);
+            inputEl.value = '';
+        }
+
+        // =========================================================================
+        // 3. การควบคุมมุมกล้อง แนวนอน/แนวตั้ง และการซูมขยาย
+        // =========================================================================
+        async function setCameraAspectMode(mode) {
+            if (isRecording) return;
+            cameraAspectMode = (mode === 'portrait') ? 'portrait' : 'landscape';
+
+            const frame = document.getElementById('videoContainerFrame');
+            const inner = document.getElementById('videoInnerContainer');
+            const btnLand = document.getElementById('btnRatioLandscape');
+            const btnPort = document.getElementById('btnRatioPortrait');
+
+            if (cameraAspectMode === 'portrait') {
+                frame.classList.add('portrait-mode');
+                inner.classList.add('ratio-9-16');
+                btnPort.classList.add('active');
+                btnLand.classList.remove('active');
             } else {
-                // บันทึกต่อ (Resume)
-                mediaRecorder.resume();
-                isPaused = false;
-                segmentStartTime = Date.now(); // รีเซ็ตจุดเริ่มต้นเวลาของเซกเมนต์ใหม่
-                updateStartButtonState("pause");
-                counterEl.classList.remove("animate-pulse");
+                frame.classList.remove('portrait-mode');
+                inner.classList.remove('ratio-9-16');
+                btnLand.classList.add('active');
+                btnPort.classList.remove('active');
+            }
+
+            if (document.getElementById('panel-review').style.display === 'none') {
+                await setupCamera();
             }
         }
 
-        // คำนวณเวลานับถอยหลังโดยหักลบส่วนที่กด Pause ออกไป
-        function updateCounter() {
-            let elapsedMs = accumulatedTime;
-            if (!isPaused) {
-                elapsedMs += Date.now() - segmentStartTime;
+        function toggleVideoFitMode() {
+            isVideoCoverMode = !isVideoCoverMode;
+            const viewfinder = document.getElementById('viewfinder');
+            const btn = document.getElementById('btnToggleFit');
+            if (isVideoCoverMode) {
+                viewfinder.classList.remove('fit-contain');
+                btn.textContent = '🔲 เต็มกรอบ';
+            } else {
+                viewfinder.classList.add('fit-contain');
+                btn.textContent = '⛶ พอดีกรอบ';
             }
-            const elapsedSeconds = Math.round(elapsedMs / 1000);
-            const mm = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
-            const ss = String(elapsedSeconds % 60).padStart(2, '0');
-            document.getElementById("counter").textContent = `${mm}:${ss}`;
-            
-            // จำกัดเวลาการอัดวิดีโอ (อัดจริง) ไม่เกิน 5 นาที
-            if (elapsedSeconds >= 300) {
-                ceaseRecording();
+        }
+
+        async function switchCameraFacing() {
+            if (isRecording) return;
+            currentFacingMode = (currentFacingMode === 'environment') ? 'user' : 'environment';
+            await setupCamera();
+        }
+
+        function detectZoomCapabilities() {
+            hardwareZoomSupported = false;
+            if (!stream) return;
+            const track = stream.getVideoTracks()[0];
+            if (!track || typeof track.getCapabilities !== 'function') return;
+            try {
+                const caps = track.getCapabilities();
+                if (caps && typeof caps.zoom === 'object' && caps.zoom.max > 1) {
+                    hardwareZoomSupported = true;
+                    const slider = document.getElementById('zoomSlider');
+                    slider.min = caps.zoom.min || 1;
+                    slider.max = Math.min(caps.zoom.max || 4, 5);
+                }
+            } catch (e) {}
+        }
+
+        async function applyCameraZoom(val) {
+            const slider = document.getElementById('zoomSlider');
+            const minVal = parseFloat(slider.min) || 1;
+            const maxVal = parseFloat(slider.max) || 4;
+            currentZoomLevel = Math.min(maxVal, Math.max(minVal, parseFloat(val) || 1));
+            slider.value = currentZoomLevel;
+
+            document.getElementById('zoomValueLabel').textContent = currentZoomLevel.toFixed(1) + 'x';
+            document.querySelectorAll('.zoom-preset-btn').forEach(btn => {
+                const p = parseFloat(btn.textContent);
+                btn.classList.toggle('active', Math.abs(p - currentZoomLevel) < 0.12);
+            });
+
+            const viewfinder = document.getElementById('viewfinder');
+            if (hardwareZoomSupported && stream) {
+                const track = stream.getVideoTracks()[0];
+                if (track && typeof track.applyConstraints === 'function') {
+                    try {
+                        await track.applyConstraints({ advanced: [{ zoom: currentZoomLevel }] });
+                        viewfinder.style.transform = 'scale(1)';
+                        return;
+                    } catch (e) {}
+                }
+            }
+            viewfinder.style.transform = `scale(${currentZoomLevel})`;
+        }
+
+        function stepCameraZoom(delta) {
+            applyCameraZoom(currentZoomLevel + delta);
+        }
+
+        function setupPinchToZoom() {
+            const container = document.getElementById('videoInnerContainer');
+            let initialDist = null;
+            let initialZoom = 1;
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    initialDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    initialZoom = currentZoomLevel;
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && initialDist) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    applyCameraZoom(initialZoom * (dist / initialDist));
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchend', () => { initialDist = null; }, { passive: true });
+        }
+
+        // =========================================================================
+        // 4. การบันทึกวิดีโอ พักชั่วคราว ทำต่อ และรวมไฟล์ WebM/MP4
+        // =========================================================================
+        function getRecorderOptions() {
+            const candidates = [
+                { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 1500000 },
+                { mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 1500000 },
+                { mimeType: 'video/webm', videoBitsPerSecond: 1500000 },
+                { mimeType: 'video/mp4', videoBitsPerSecond: 1500000 }
+            ];
+            for (const opt of candidates) {
+                if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(opt.mimeType)) {
+                    selectedMimeType = opt.mimeType.includes('mp4') ? 'video/mp4' : 'video/webm';
+                    return opt;
+                }
+            }
+            selectedMimeType = 'video/webm';
+            return {};
+        }
+
+        function formatMMSS(ms) {
+            const sec = Math.max(0, Math.floor(ms / 1000));
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+            const ss = String(sec % 60).padStart(2, '0');
+            return `${mm}:${ss}`;
+        }
+
+        function updateTimerUI() {
+            let elapsed = accumulatedTime;
+            if (isRecording && !isPaused && segmentStartTime > 0) {
+                elapsed += (Date.now() - segmentStartTime);
+            }
+            const dot = document.getElementById('recDot');
+            const txt = document.getElementById('recStatusText');
+            if (isPaused) {
+                dot.classList.add('paused');
+                txt.textContent = `พักการบันทึก ${formatMMSS(elapsed)}`;
+            } else {
+                dot.classList.remove('paused');
+                txt.textContent = `กำลังบันทึก ${formatMMSS(elapsed)}`;
             }
         }
 
         function executeRecording() {
+            if (!stream) return;
             chunks = [];
+            isRecording = true;
             isPaused = false;
             accumulatedTime = 0;
             segmentStartTime = Date.now();
 
-            let options = { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 1000000 };
-            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-                options = { mimeType: 'video/webm', videoBitsPerSecond: 1000000 };
-            }
-            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-                options = { mimeType: 'video/mp4', videoBitsPerSecond: 1000000 };
-            }
-
+            const options = getRecorderOptions();
             mediaRecorder = new MediaRecorder(stream, options);
-            mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) chunks.push(e.data);
+            };
+
             mediaRecorder.onstop = () => {
-                const mime = options.mimeType;
-                const rawBlob = new Blob(chunks, { type: mime });
-                
-                // คำนวณเวลารวมสุทธิที่บันทึกไปทั้งหมดสำหรับการแก้ไข WebM Duration
                 let finalElapsed = accumulatedTime;
-                if (!isPaused) {
-                    finalElapsed += Date.now() - segmentStartTime;
+                if (!isPaused && segmentStartTime > 0) {
+                    finalElapsed += (Date.now() - segmentStartTime);
                 }
-                
-                if (mime.includes("webm") && typeof ysFixWebmDuration !== 'undefined') {
-                    ysFixWebmDuration(rawBlob, finalElapsed, function(fixedBlob) {
-                        recordedBlob = fixedBlob;
-                        renderPlaybackUI();
+                finalElapsed = Math.max(1000, finalElapsed);
+
+                const rawBlob = new Blob(chunks, { type: selectedMimeType });
+                if (selectedMimeType === 'video/webm' && typeof ysFixWebmDuration !== 'undefined') {
+                    ysFixWebmDuration(rawBlob, finalElapsed, (fixedBlob) => {
+                        recordedBlob = (fixedBlob && fixedBlob.size > 0) ? fixedBlob : rawBlob;
+                        renderPlaybackUI(false);
                     });
                 } else {
                     recordedBlob = rawBlob;
-                    renderPlaybackUI();
+                    renderPlaybackUI(false);
                 }
             };
 
-            mediaRecorder.start();
-            updateStartButtonState("pause");
-            document.getElementById("btnStop").disabled = false;
-            
-            const counterEl = document.getElementById("counter");
-            counterEl.classList.remove("hidden");
-            counterEl.classList.remove("animate-pulse");
-            
-            countdownTimer = setInterval(updateCounter, 1000);
+            mediaRecorder.start(1000);
+            requestWakeLock();
+
+            const frame = document.getElementById('videoContainerFrame');
+            frame.classList.add('is-recording');
+            frame.classList.remove('is-paused');
+
+            document.getElementById('recStatusOverlay').style.display = 'flex';
+            document.getElementById('btnStart').disabled = true;
+            document.getElementById('btnPause').disabled = false;
+            document.getElementById('btnStop').disabled = false;
+            document.getElementById('btnRatioLandscape').disabled = true;
+            document.getElementById('btnRatioPortrait').disabled = true;
+            document.getElementById('btnSwitchCam').disabled = true;
+
+            updateTimerUI();
+            timerInterval = setInterval(updateTimerUI, 500);
+        }
+
+        function togglePauseResume() {
+            if (!mediaRecorder || !isRecording) return;
+            const btnPause = document.getElementById('btnPause');
+            const frame = document.getElementById('videoContainerFrame');
+
+            if (!isPaused) {
+                accumulatedTime += (Date.now() - segmentStartTime);
+                segmentStartTime = 0;
+                isPaused = true;
+                try { mediaRecorder.pause(); } catch (e) {}
+
+                frame.classList.remove('is-recording');
+                frame.classList.add('is-paused');
+                btnPause.textContent = '▶️ ทำต่อ (Resume)';
+                btnPause.classList.remove('btn-pause');
+                btnPause.classList.add('btn-primary');
+                updateTimerUI();
+            } else {
+                segmentStartTime = Date.now();
+                isPaused = false;
+                try { mediaRecorder.resume(); } catch (e) {}
+
+                frame.classList.remove('is-paused');
+                frame.classList.add('is-recording');
+                btnPause.textContent = '⏸️ หยุดชั่วคราว';
+                btnPause.classList.remove('btn-primary');
+                btnPause.classList.add('btn-pause');
+                updateTimerUI();
+            }
         }
 
         function ceaseRecording() {
-            if (mediaRecorder && mediaRecorder.state !== "inactive") {
+            if (!isRecording) return;
+            isRecording = false;
+            clearInterval(timerInterval);
+            releaseWakeLock();
+
+            const frame = document.getElementById('videoContainerFrame');
+            frame.classList.remove('is-recording', 'is-paused');
+            document.getElementById('recStatusOverlay').style.display = 'none';
+
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
                 mediaRecorder.stop();
             }
-            clearInterval(countdownTimer);
-            document.getElementById("counter").classList.add("hidden");
-            updateStartButtonState("start");
         }
 
-        function renderPlaybackUI(isFallback = false) {
-            document.getElementById("viewfinder").classList.add("hidden");
-            const playback = document.getElementById("playback");
-            playback.classList.remove("hidden");
+        function renderPlaybackUI(isFallback) {
+            const viewfinder = document.getElementById('viewfinder');
+            const playback = document.getElementById('playback');
+
+            viewfinder.style.display = 'none';
+            playback.style.display = 'block';
             playback.src = URL.createObjectURL(recordedBlob);
-            
-            document.getElementById("panel-record").classList.add("hidden");
-            document.getElementById("panel-review").classList.remove("hidden");
-            
+            playback.load();
+
+            document.getElementById('zoomControlBar').style.display = 'none';
+            document.getElementById('panel-record').style.display = 'none';
+            document.getElementById('panel-review').style.display = 'flex';
+
+            const finalName = getFinalOutputFilename();
+            const backupBtn = document.getElementById('btnBackupDownload');
+            backupBtn.href = playback.src;
+            backupBtn.download = finalName;
+            backupBtn.style.display = 'inline-flex';
+
             if (stream && !isFallback) {
                 stream.getTracks().forEach(t => t.stop());
             }
         }
 
-        function retakeMedia() {
-            document.getElementById("playback").classList.add("hidden");
-            document.getElementById("viewfinder").classList.remove("hidden");
-            document.getElementById("panel-record").classList.remove("hidden");
-            document.getElementById("panel-review").classList.add("hidden");
-            
-            updateStartButtonState("start");
-            document.getElementById("btnStop").disabled = true;
-            setupCamera();
+        function playReviewVideo() {
+            const p = document.getElementById('playback');
+            if (p) p.play().catch(() => {});
         }
 
-        function dispatchTelemetry() {
+        async function retakeMedia() {
+            recordedBlob = null;
+            isRecording = false;
+            isPaused = false;
+
+            const playback = document.getElementById('playback');
+            playback.pause();
+            playback.style.display = 'none';
+            playback.src = '';
+
+            document.getElementById('zoomControlBar').style.display = 'flex';
+            document.getElementById('panel-record').style.display = 'flex';
+            document.getElementById('panel-review').style.display = 'none';
+            document.getElementById('btnBackupDownload').style.display = 'none';
+
+            const btnPause = document.getElementById('btnPause');
+            btnPause.textContent = '⏸️ หยุดชั่วคราว';
+            btnPause.classList.remove('btn-primary');
+            btnPause.classList.add('btn-pause');
+            btnPause.disabled = true;
+            document.getElementById('btnStop').disabled = true;
+            document.getElementById('btnRatioLandscape').disabled = false;
+            document.getElementById('btnRatioPortrait').disabled = false;
+            document.getElementById('btnSwitchCam').disabled = false;
+
+            await setupCamera();
+        }
+
+        function getFinalOutputFilename() {
+            const cleanMime = (recordedBlob && recordedBlob.type && recordedBlob.type.includes('mp4'))
+                ? 'video/mp4'
+                : selectedMimeType;
+            if (cleanMime === 'video/mp4') {
+                return baseFilename.replace(/\.webm$/i, '.mp4');
+            }
+            return baseFilename;
+        }
+
+        // =========================================================================
+        // 5. ส่งไฟล์วิดีโอกลับไปยังหน้าหลัก Google Apps Script
+        // =========================================================================
+        function sendVideoToHost() {
             if (!recordedBlob) return;
-            const btn = document.getElementById("btnConfirm");
+            const btn = document.getElementById('btnSendToHost');
             btn.disabled = true;
-            btn.textContent = "⚙️ กำลังประมวลผล Payload...";
+            btn.textContent = '⏳ กำลังส่งวิดีโอกลับหน้าหลัก...';
 
-            const reader = new FileReader();
-            reader.readAsDataURL(recordedBlob);
-            reader.onloadend = () => {
-                let actualMime = recordedBlob.type || "video/webm";
-                let finalFilename = filename;
-                
-                if (actualMime.includes("mp4")) {
-                    finalFilename = filename.replace(".webm", ".mp4");
-                } else if (actualMime.includes("quicktime") || actualMime.includes("mov")) {
-                    finalFilename = filename.replace(".webm", ".mov");
-                }
+            const finalFilename = getFinalOutputFilename();
+            const cleanMime = (recordedBlob.type && recordedBlob.type.includes('mp4')) ? 'video/mp4' : 'video/webm';
 
-                const payload = {
-                    base64: reader.result,
-                    mimeType: actualMime,
-                    name: finalFilename,
-                    coords: activeCoords
-                };
-                
-                if (window.opener) {
-                    window.opener.postMessage(payload, "*");
-                } else {
-                    alert("⚠️ ตรวจไม่พบหน้าต่างผู้รับต้นทาง กรุณาเปิดระบบคู่ขนานตามระบบ");
-                    btn.disabled = false;
-                    btn.textContent = "🚀 ส่งวิดีโอบันทึกเข้าระบบ (Save)";
+            if (window.opener && !window.opener.closed) {
+                try {
+                    window.opener.postMessage({
+                        type: 'PLANT_CAMERA_VIDEO',
+                        blob: recordedBlob,
+                        mimeType: cleanMime,
+                        name: finalFilename,
+                        coords: activeCoords
+                    }, hostOriginParam);
+
+                    btn.textContent = '✅ ส่งข้อมูลเรียบร้อยแล้ว!';
+                    try { window.opener.focus(); } catch (e) {}
+                    setTimeout(() => {
+                        window.close();
+                    }, 900);
+                    return;
+                } catch (err) {
+                    console.error('postMessage error:', err);
                 }
-            };
+            }
+
+            // กรณีเปิดหน้ากล้องโดยตรงโดยไม่มีหน้าหลักเปิดอยู่
+            btn.disabled = false;
+            btn.textContent = '🚀 ส่งวิดีโอกลับไปอัปโหลด';
+            alert('ไม่พบหน้าต่างระบบหลัก (Google Apps Script) เปิดค้างอยู่\n\nกรุณากดปุ่ม "⬇ บันทึกลงเครื่อง (สำรอง)" ด้านล่าง แล้วนำไปเลือกอัปโหลดในหน้าหลักได้ทันที');
         }
 
-        window.onload = setupCamera;
+        // พักการบันทึกอัตโนมัติหากมีสายเรียกเข้าหรือสลับแอป
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && isRecording && !isPaused) {
+                togglePauseResume();
+            }
+        });
+
+        window.onload = async function() {
+            detectInAppBrowser();
+            initHostHandshake();
+            fetchGeolocation();
+            setupPinchToZoom();
+            await setupCamera();
+        };
     </script>
 </body>
 </html>
